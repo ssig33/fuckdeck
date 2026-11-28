@@ -7,6 +7,14 @@ import {
   getPendingAuth,
   savePendingAuth,
   clearPendingAuth,
+  getShowUnifiedTimeline,
+  saveShowUnifiedTimeline,
+  getShowUnifiedLocalTimeline,
+  saveShowUnifiedLocalTimeline,
+  getDefaultVisibility,
+  saveDefaultVisibility,
+  getSidebarCollapsed,
+  saveSidebarCollapsed,
 } from "./storage";
 import type { Account, PendingAuth, StoredData } from "../types";
 
@@ -119,6 +127,58 @@ describe("storage", () => {
       clearPendingAuth();
       const loaded = getPendingAuth();
       expect(loaded).toBeNull();
+    });
+  });
+
+  describe("unified timeline flags", () => {
+    it("are hidden by default", () => {
+      expect(getShowUnifiedTimeline()).toBe(false);
+      expect(getShowUnifiedLocalTimeline()).toBe(false);
+    });
+
+    it("are saved independently of each other", () => {
+      saveShowUnifiedTimeline(true);
+      expect(getShowUnifiedTimeline()).toBe(true);
+      expect(getShowUnifiedLocalTimeline()).toBe(false);
+
+      saveShowUnifiedLocalTimeline(true);
+      saveShowUnifiedTimeline(false);
+      expect(getShowUnifiedTimeline()).toBe(false);
+      expect(getShowUnifiedLocalTimeline()).toBe(true);
+    });
+  });
+
+  describe("getDefaultVisibility / saveDefaultVisibility", () => {
+    it("returns null when nothing is saved", () => {
+      expect(getDefaultVisibility("account1")).toBeNull();
+    });
+
+    it("keeps a separate visibility per account", () => {
+      saveDefaultVisibility("account1", "unlisted");
+      saveDefaultVisibility("account2", "private");
+      saveDefaultVisibility("account1", "direct");
+
+      expect(getDefaultVisibility("account1")).toBe("direct");
+      expect(getDefaultVisibility("account2")).toBe("private");
+      expect(getDefaultVisibility("account3")).toBeNull();
+    });
+
+    it("returns null when the stored value is not valid JSON", () => {
+      mockLocalStorage.setItem("fuckdeck_visibility", "not json");
+      expect(getDefaultVisibility("account1")).toBeNull();
+    });
+  });
+
+  describe("getSidebarCollapsed / saveSidebarCollapsed", () => {
+    it("is expanded by default", () => {
+      expect(getSidebarCollapsed()).toBe(false);
+    });
+
+    it("saves and loads the collapsed state", () => {
+      saveSidebarCollapsed(true);
+      expect(getSidebarCollapsed()).toBe(true);
+      saveSidebarCollapsed(false);
+      expect(getSidebarCollapsed()).toBe(false);
     });
   });
 });

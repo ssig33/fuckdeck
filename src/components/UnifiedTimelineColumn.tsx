@@ -1,4 +1,5 @@
 import { Box, Group, Text, Loader, Badge } from "@mantine/core";
+import { BORDER } from "./styles";
 import { useElementSize } from "@mantine/hooks";
 import { useCallback, useRef } from "react";
 import { List, RowComponentProps, useDynamicRowHeight } from "react-window";
@@ -8,7 +9,6 @@ import { UnifiedStatus } from "../types";
 import { StatusCard } from "./StatusCard";
 
 const LOAD_OLDER_THRESHOLD = 5;
-const BORDER = "1px solid light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-4))";
 
 interface RowProps {
   statuses: UnifiedStatus[];

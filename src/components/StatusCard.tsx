@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { BORDER } from "./styles";
 import { Card, Group, Avatar, Text, Stack, Image, Box, Anchor, ActionIcon } from "@mantine/core";
 import { Account, MastodonStatus } from "../types";
 import { statusAction } from "../utils/api";
@@ -85,7 +86,7 @@ export function StatusCard({ status, account, showVia }: StatusCardProps) {
   );
 
   return (
-    <Card p="sm" style={{ borderBottom: "1px solid light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-4))" }} radius={0}>
+    <Card p="sm" style={{ borderBottom: BORDER }} radius={0}>
       {showVia && (
         <Text size="xs" c="dimmed" mb={4}>
           via @{account.user?.username ?? "?"}@{account.instance}
