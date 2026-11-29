@@ -7,6 +7,10 @@
       "groupName": "Minor and Patch dependencies",
       "matchUpdateTypes": ["minor", "patch"],
       "automerge": true
+    },
+    {
+      "matchPackageNames": ["node"],
+      "allowedVersions": "<27"
     }
   ]
 }

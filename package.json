@@ -12,6 +12,13 @@
   "author": "",
   "license": "ISC",
   "packageManager": "pnpm@11.28.13",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^26.13.1",
+      "onFail": "download"
+    }
+  },
   "dependencies": {
     "@mantine/core": "^9.8.2",
     "@mantine/hooks": "^9.8.2",

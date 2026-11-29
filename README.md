@@ -28,6 +28,8 @@ A TweetDeck-like Mastodon and Misskey client built with React + Mantine.
 
 ## Development
 
+Node.js 26 is used for all work. pnpm runs scripts with the Node.js 26 set in `devEngines` in `package.json` and downloads it if needed. CI uses the version in `.node-version`.
+
 ```bash
 pnpm install
 pnpm run dev
