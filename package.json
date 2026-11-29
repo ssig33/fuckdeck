@@ -11,7 +11,7 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "packageManager": "pnpm@11.28.13",
+  "packageManager": "pnpm@12.23.0",
   "devEngines": {
     "runtime": {
       "name": "node",
