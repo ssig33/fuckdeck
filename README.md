@@ -33,6 +33,13 @@ pnpm install
 pnpm run dev
 ```
 
+## Test
+
+```bash
+pnpm run typecheck
+pnpm run test
+```
+
 ## Build
 
 ```bash

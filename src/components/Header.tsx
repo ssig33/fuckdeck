@@ -1,4 +1,5 @@
 import { Group, Title, Button, Anchor, SegmentedControl, Switch } from "@mantine/core";
+import { BORDER } from "./styles";
 import { useColorScheme } from "../contexts/ColorSchemeContext";
 import { useInstallPrompt } from "../hooks/useInstallPrompt";
 
@@ -21,7 +22,7 @@ export function Header({
   const install = useInstallPrompt();
 
   return (
-    <Group justify="space-between" p="md" style={{ borderBottom: "1px solid light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-4))" }}>
+    <Group justify="space-between" p="md" style={{ borderBottom: BORDER }}>
       <Group gap="md">
         <Title order={3}>FuckDeck</Title>
         <Anchor

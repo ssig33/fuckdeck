@@ -1,3 +1,4 @@
+import { BORDER } from "./styles";
 import {
   Box,
   Group,
@@ -86,13 +87,13 @@ export function TimelineColumn({ account }: TimelineColumnProps) {
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        borderRight: "1px solid light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-4))",
+        borderRight: BORDER,
       }}
     >
       <Group
         p="sm"
         justify="space-between"
-        style={{ borderBottom: "1px solid light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-4))" }}
+        style={{ borderBottom: BORDER }}
       >
         <Group gap="xs">
           {account.user && (

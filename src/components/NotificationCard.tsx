@@ -1,4 +1,5 @@
 import { Card, Group, Avatar, Text, Stack, Box, Badge, Anchor } from "@mantine/core";
+import { BORDER } from "./styles";
 import { useMemo } from "react";
 import { UnifiedNotification, NotificationType } from "../types";
 import { emojifyHtml } from "../utils/emoji";
@@ -37,7 +38,7 @@ export function NotificationCard({ unified }: NotificationCardProps) {
   );
 
   return (
-    <Card p="sm" style={{ borderBottom: "1px solid light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-4))" }} radius={0}>
+    <Card p="sm" style={{ borderBottom: BORDER }} radius={0}>
       <Group gap="xs" mb="xs">
         <Text size="xs" c="dimmed">
           @{targetAccount.instance}

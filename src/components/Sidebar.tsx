@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BORDER } from "./styles";
 import { ActionIcon, Box, Group, Title } from "@mantine/core";
 import { ComposeForm } from "./ComposeForm";
 import { getSidebarCollapsed, saveSidebarCollapsed } from "../utils/storage";
@@ -21,7 +22,7 @@ export function Sidebar() {
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        borderRight: "1px solid light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-4))",
+        borderRight: BORDER,
         padding: collapsed ? "16px 8px" : 16,
         overflow: "auto",
       }}
