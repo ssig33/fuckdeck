@@ -1,5 +1,6 @@
 import { Box, Group, Text, ActionIcon, Loader, Badge } from "@mantine/core";
 import { useElementSize } from "@mantine/hooks";
+import { BORDER } from "./styles";
 import { List, RowComponentProps, useDynamicRowHeight } from "react-window";
 import { useAccounts } from "../hooks/useAccounts";
 import { useNotifications } from "../hooks/useNotifications";
@@ -55,13 +56,13 @@ export function NotificationColumn() {
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        borderRight: "1px solid #333",
+        borderRight: BORDER,
       }}
     >
       <Group
         p="sm"
         justify="space-between"
-        style={{ borderBottom: "1px solid #333", minHeight: 62 }}
+        style={{ borderBottom: BORDER, minHeight: 62 }}
       >
         <Text size="sm" fw={600}>
           Notifications
@@ -75,7 +76,7 @@ export function NotificationColumn() {
       </Group>
 
       {errors.size > 0 && (
-        <Box p="xs" style={{ backgroundColor: "#3a2020" }}>
+        <Box p="xs" style={{ backgroundColor: "var(--mantine-color-red-light)" }}>
           <Text size="xs" c="red">
             {errors.size} account(s) failed to load
           </Text>

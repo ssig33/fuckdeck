@@ -11,6 +11,8 @@ import { useAccounts } from "./useAccounts";
 const POLL_INTERVAL = 60000;
 const MAX_RECENT_STATUSES = 200;
 const PAGE_SIZE = 40;
+// Rows re-render on every streamed status; without a pause a failing page is refetched each time.
+const LOAD_OLDER_RETRY_DELAY = 30000;
 
 interface AccountTimeline {
   recent: MastodonStatus[];
@@ -63,6 +65,7 @@ export function useUnifiedTimeline(
   const [errors, setErrors] = useState<Map<string, string>>(new Map());
   const latestIdsRef = useRef<Map<string, string>>(new Map());
   const isLoadingOlderRef = useRef(false);
+  const loadOlderFailedAtRef = useRef<number | null>(null);
   const streamingAccountIdsRef = useRef<Set<string>>(new Set());
   const accountsRef = useRef(accounts);
   accountsRef.current = accounts;
@@ -160,6 +163,10 @@ export function useUnifiedTimeline(
     if (isLoadingOlderRef.current || !limiting) {
       return;
     }
+    const failedAt = loadOlderFailedAtRef.current;
+    if (failedAt !== null && Date.now() - failedAt < LOAD_OLDER_RETRY_DELAY) {
+      return;
+    }
     const account = accountsRef.current.find((a) => a.id === limiting.accountId);
     if (!account) return;
 
@@ -171,6 +178,7 @@ export function useUnifiedTimeline(
         maxId: limiting.oldest.id,
         limit: PAGE_SIZE,
       });
+      loadOlderFailedAtRef.current = null;
       setTimelines((prev) => {
         const current = prev.get(account.id) ?? EMPTY_TIMELINE;
         return new Map(prev).set(
@@ -181,6 +189,7 @@ export function useUnifiedTimeline(
         );
       });
     } catch (err) {
+      loadOlderFailedAtRef.current = Date.now();
       setError(
         account.id,
         err instanceof Error ? err.message : "Failed to load older statuses"

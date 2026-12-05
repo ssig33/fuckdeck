@@ -149,6 +149,41 @@ describe("useUnifiedTimeline", () => {
     ]);
   });
 
+  it("waits before retrying an older page that failed", async () => {
+    setContext("streaming");
+    let failOlder = true;
+    vi.mocked(getHomeTimeline).mockImplementation(async (instance, _t, options = {}) => {
+      if (options.maxId) {
+        if (failOlder) throw new Error("rate limited");
+        return [makeStatus("a1", 1)];
+      }
+      return instance === a.instance
+        ? [makeStatus("a6", 6), makeStatus("a4", 4)]
+        : [makeStatus("b5", 5), makeStatus("b2", 2)];
+    });
+
+    const { result } = renderHook(() => useUnifiedTimeline(accounts));
+    await flush();
+    await act(async () => {
+      result.current.loadOlder();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    failOlder = false;
+    await act(async () => {
+      result.current.loadOlder();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(getHomeTimeline).toHaveBeenCalledTimes(3);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30000);
+      result.current.loadOlder();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(getHomeTimeline).toHaveBeenCalledTimes(4);
+    expect(result.current.statuses.map((s) => s.status.id)).toContain("b2");
+  });
+
   it("shows local timelines and streams them only while mounted", async () => {
     setContext(
       "streaming",
