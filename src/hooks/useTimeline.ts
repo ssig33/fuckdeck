@@ -6,6 +6,8 @@ import { useAccounts } from "./useAccounts";
 const POLL_INTERVAL = 60000;
 const MAX_RECENT_STATUSES = 200;
 const PAGE_SIZE = 40;
+// Rows re-render on every streamed status; without a pause a failing page is refetched each time.
+const LOAD_OLDER_RETRY_DELAY = 30000;
 
 interface UseTimelineResult {
   statuses: MastodonStatus[];
@@ -30,6 +32,7 @@ export function useTimeline(account: Account): UseTimelineResult {
   const latestIdRef = useRef<string | null>(null);
   const oldestIdRef = useRef<string | null>(null);
   const isLoadingOlderRef = useRef(false);
+  const loadOlderFailedAtRef = useRef<number | null>(null);
   const pollIntervalRef = useRef<number | null>(null);
 
   const connectionStatus = connectionStatuses.get(account.id) || 'connecting';
@@ -72,6 +75,8 @@ export function useTimeline(account: Account): UseTimelineResult {
             );
           } else {
             setPollingStatuses(newStatuses);
+            setOlderStatuses([]);
+            setHasMore(true);
           }
           latestIdRef.current = newStatuses[0].id;
         }
@@ -90,6 +95,10 @@ export function useTimeline(account: Account): UseTimelineResult {
     if (isLoadingOlderRef.current || !hasMore || !oldestIdRef.current) {
       return;
     }
+    const failedAt = loadOlderFailedAtRef.current;
+    if (failedAt !== null && Date.now() - failedAt < LOAD_OLDER_RETRY_DELAY) {
+      return;
+    }
 
     isLoadingOlderRef.current = true;
     setIsLoadingOlder(true);
@@ -100,12 +109,14 @@ export function useTimeline(account: Account): UseTimelineResult {
         limit: PAGE_SIZE,
       });
 
+      loadOlderFailedAtRef.current = null;
       if (older.length > 0) {
         setOlderStatuses((prev) => [...prev, ...older]);
       } else {
         setHasMore(false);
       }
     } catch (err) {
+      loadOlderFailedAtRef.current = Date.now();
       setError(err instanceof Error ? err.message : "Failed to load older statuses");
     } finally {
       isLoadingOlderRef.current = false;

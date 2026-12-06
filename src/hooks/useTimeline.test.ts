@@ -180,4 +180,54 @@ describe("useTimeline", () => {
 
     expect(result.current.statuses.map((s) => s.id)).toEqual(["5"]);
   });
+  it("drops older pages when a full page replaces the statuses", async () => {
+    setContext("streaming");
+    const after = Array.from({ length: 40 }, (_, i) => makeStatus(String(200 + i), 100 + i));
+    vi.mocked(getHomeTimeline).mockResolvedValueOnce([makeStatus("5", 5)]);
+    vi.mocked(getHomeTimeline).mockResolvedValueOnce([makeStatus("1", 1)]);
+    vi.mocked(getHomeTimeline).mockResolvedValueOnce([...after].reverse());
+
+    const { result, rerender } = renderHook(() => useTimeline(account));
+    await flush();
+    await act(async () => {
+      result.current.loadOlder();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(result.current.statuses.map((s) => s.id)).toEqual(["5", "1"]);
+
+    setContext("polling");
+    rerender();
+    await flush();
+
+    expect(result.current.statuses.map((s) => s.id)).toEqual(
+      [...after].reverse().map((s) => s.id)
+    );
+  });
+
+  it("waits before retrying an older page that failed", async () => {
+    setContext("streaming");
+    vi.mocked(getHomeTimeline).mockResolvedValueOnce([makeStatus("5", 5)]);
+    vi.mocked(getHomeTimeline).mockRejectedValueOnce(new Error("rate limited"));
+    vi.mocked(getHomeTimeline).mockResolvedValueOnce([makeStatus("1", 1)]);
+
+    const { result } = renderHook(() => useTimeline(account));
+    await flush();
+    await act(async () => {
+      result.current.loadOlder();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    await act(async () => {
+      result.current.loadOlder();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(getHomeTimeline).toHaveBeenCalledTimes(2);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30000);
+      result.current.loadOlder();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(getHomeTimeline).toHaveBeenCalledTimes(3);
+    expect(result.current.statuses.map((s) => s.id)).toEqual(["5", "1"]);
+  });
 });
