@@ -18,7 +18,7 @@ src/
 ├── components/
 │   ├── Header.tsx
 │   ├── LoginModal.tsx
-│   ├── Sidebar.tsx
+│   ├── ComposeModal.tsx
 │   ├── ComposeForm.tsx
 │   ├── ColumnLayout.tsx
 │   ├── TimelineColumn.tsx
@@ -36,10 +36,10 @@ src/
 ```
 ┌─────────────────────────────────────┐
 │              Header                 │
-├─────────┬───────────────────────────┤
-│ Sidebar │       ColumnLayout        │
-│ (300px) │ [Column1] [Column2] ...   │
-└─────────┴───────────────────────────┘
+├─────────────────────────────────────┤
+│            ColumnLayout             │
+│      [Column1] [Column2] ...        │
+└─────────────────────────────────────┘
 ```
 
 ## State Management
@@ -49,12 +49,12 @@ MantineProvider
 └── AccountProvider (React Context)
     └── App
         ├── Header
-        ├── Sidebar
-        │   └── ComposeForm
         ├── ColumnLayout
         │   ├── UnifiedTimelineColumn (home / local, each when enabled in Header)
         │   └── TimelineColumn[] (per account)
         │       └── StatusCard[]
+        ├── ComposeModal (opened from Header or the `n` key)
+        │   └── ComposeForm
         └── LoginModal
 ```
 
@@ -205,9 +205,9 @@ demand for accounts added before the limits were persisted.
 
 | Component | Responsibility |
 |-----------|----------------|
-| Header | Title display, add account button |
+| Header | Title display, new post and add account buttons |
 | LoginModal | Instance URL input, OAuth initiation |
-| Sidebar | Collapsible container for ComposeForm (state in localStorage) |
+| ComposeModal | Modal around ComposeForm; closes after a post, keeps the draft when closed |
 | ComposeForm | Post composition with media upload |
 | ColumnLayout | Horizontal layout of account columns |
 | TimelineColumn | Single account timeline, delete button |

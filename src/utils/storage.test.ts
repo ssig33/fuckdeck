@@ -13,8 +13,6 @@ import {
   saveShowUnifiedLocalTimeline,
   getDefaultVisibility,
   saveDefaultVisibility,
-  getSidebarCollapsed,
-  saveSidebarCollapsed,
 } from "./storage";
 import type { Account, PendingAuth, StoredData } from "../types";
 
@@ -166,19 +164,6 @@ describe("storage", () => {
     it("returns null when the stored value is not valid JSON", () => {
       mockLocalStorage.setItem("fuckdeck_visibility", "not json");
       expect(getDefaultVisibility("account1")).toBeNull();
-    });
-  });
-
-  describe("getSidebarCollapsed / saveSidebarCollapsed", () => {
-    it("is expanded by default", () => {
-      expect(getSidebarCollapsed()).toBe(false);
-    });
-
-    it("saves and loads the collapsed state", () => {
-      saveSidebarCollapsed(true);
-      expect(getSidebarCollapsed()).toBe(true);
-      saveSidebarCollapsed(false);
-      expect(getSidebarCollapsed()).toBe(false);
     });
   });
 });

@@ -23,7 +23,11 @@ import { VISIBILITY_OPTIONS, isSubmitShortcut, toAccountOptions } from "./compos
 
 const DEFAULT_VISIBILITY: Visibility = "public";
 
-export function ComposeForm() {
+interface ComposeFormProps {
+  onPosted?: () => void;
+}
+
+export function ComposeForm({ onPosted }: ComposeFormProps) {
   const { accounts } = useAccounts();
   const [selectedAccountId, setSelectedAccountId] = useState<string | null>(
     null
@@ -127,6 +131,7 @@ export function ComposeForm() {
       setContent("");
       setSpoilerText("");
       clearAll();
+      onPosted?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to post");
     } finally {
@@ -167,6 +172,7 @@ export function ComposeForm() {
         onChange={(e) => setContent(e.currentTarget.value)}
         onKeyDown={handleKeyDown}
         onPaste={handlePaste}
+        data-autofocus
         minRows={4}
         maxRows={8}
         autosize

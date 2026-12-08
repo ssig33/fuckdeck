@@ -5,6 +5,7 @@ import { useInstallPrompt } from "../hooks/useInstallPrompt";
 
 interface HeaderProps {
   onAddAccount: () => void;
+  onCompose: () => void;
   showUnifiedTimeline: boolean;
   onShowUnifiedTimelineChange: (show: boolean) => void;
   showUnifiedLocalTimeline: boolean;
@@ -13,6 +14,7 @@ interface HeaderProps {
 
 export function Header({
   onAddAccount,
+  onCompose,
   showUnifiedTimeline,
   onShowUnifiedTimelineChange,
   showUnifiedLocalTimeline,
@@ -64,6 +66,9 @@ export function Header({
             Install app
           </Button>
         )}
+        <Button onClick={onCompose} size="sm" title="New post (N)">
+          ✏️ New post
+        </Button>
         <Button onClick={onAddAccount} size="sm">
           Add Account
         </Button>

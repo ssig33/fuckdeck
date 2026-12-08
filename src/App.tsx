@@ -5,7 +5,8 @@ import { useAccounts } from "./hooks/useAccounts";
 import { Header } from "./components/Header";
 import { LoginModal } from "./components/LoginModal";
 import { ColumnLayout } from "./components/ColumnLayout";
-import { Sidebar } from "./components/Sidebar";
+import { ComposeModal } from "./components/ComposeModal";
+import { isComposeShortcut } from "./components/compose";
 import {
   getShowUnifiedLocalTimeline,
   getShowUnifiedTimeline,
@@ -52,6 +53,7 @@ async function completeLogin(
 
 export function App() {
   const [loginOpened, { open: openLogin, close: closeLogin }] = useDisclosure(false);
+  const [composeOpened, { open: openCompose, close: closeCompose }] = useDisclosure(false);
   const { pendingAuth, setPendingAuth, addAccount } = useAccounts();
   const [processing, setProcessing] = useState(false);
   const [showUnifiedTimeline, setShowUnifiedTimelineState] = useState(getShowUnifiedTimeline);
@@ -68,6 +70,18 @@ export function App() {
     setShowUnifiedLocalTimelineState(show);
     saveShowUnifiedLocalTimeline(show);
   };
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (isComposeShortcut(e)) {
+        // Keep the "n" out of the textarea that the modal focuses.
+        e.preventDefault();
+        openCompose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [openCompose]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -105,6 +119,7 @@ export function App() {
     >
       <Header
         onAddAccount={openLogin}
+        onCompose={openCompose}
         showUnifiedTimeline={showUnifiedTimeline}
         onShowUnifiedTimelineChange={setShowUnifiedTimeline}
         showUnifiedLocalTimeline={showUnifiedLocalTimeline}
@@ -118,12 +133,12 @@ export function App() {
           overflow: "hidden",
         }}
       >
-        <Sidebar />
         <ColumnLayout
           showUnifiedTimeline={showUnifiedTimeline}
           showUnifiedLocalTimeline={showUnifiedLocalTimeline}
         />
       </Box>
+      <ComposeModal opened={composeOpened} onClose={closeCompose} />
       <LoginModal opened={loginOpened} onClose={closeLogin} />
     </Box>
   );
