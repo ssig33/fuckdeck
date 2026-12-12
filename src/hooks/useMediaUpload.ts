@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Account, UploadedMedia } from "../types";
 import { uploadMedia } from "../utils/api";
 
@@ -90,6 +90,11 @@ export function useMediaUpload({
     media.forEach((m) => URL.revokeObjectURL(m.previewUrl));
     setMedia([]);
   };
+
+  // Uploaded media can only be posted by the account that uploaded it.
+  useEffect(() => {
+    clearAll();
+  }, [account?.id]);
 
   const getMediaIds = (): string[] => {
     return media.filter((m) => m.attachment).map((m) => m.attachment!.id);
