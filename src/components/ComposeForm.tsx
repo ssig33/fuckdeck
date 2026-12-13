@@ -57,10 +57,10 @@ export function ComposeForm({ onPosted }: ComposeFormProps) {
   });
 
   useEffect(() => {
-    if (accounts.length > 0 && !selectedAccountId) {
+    if (accounts.length > 0 && !selectedAccount) {
       setSelectedAccountId(accounts[0].id);
     }
-  }, [accounts, selectedAccountId]);
+  }, [accounts, selectedAccount]);
 
   useEffect(() => {
     if (selectedAccountId) {
@@ -155,6 +155,7 @@ export function ComposeForm({ onPosted }: ComposeFormProps) {
         data={accountOptions}
         value={selectedAccountId}
         onChange={setSelectedAccountId}
+        allowDeselect={false}
         disabled={accounts.length === 0}
         placeholder={accounts.length === 0 ? "Add an account first" : undefined}
       />

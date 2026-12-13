@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo, useReducer, useState } from "react";
 import { BORDER } from "./styles";
 import { Card, Group, Avatar, Text, Stack, Image, Box, Anchor, ActionIcon } from "@mantine/core";
-import { Account, MastodonStatus } from "../types";
+import { Account, MastodonStatus, MediaAttachment } from "../types";
 import { statusAction } from "../utils/api";
 import { extractGyazoIds } from "../utils/gyazo";
 import { emojifyHtml } from "../utils/emoji";
@@ -17,6 +17,11 @@ interface StatusCardProps {
   showVia?: boolean;
 }
 
+interface ReplyTarget {
+  status: MastodonStatus;
+  sourceInstance: string;
+}
+
 function formatDate(dateString: string): string {
   const date = new Date(dateString);
   return date.toLocaleString();
@@ -25,22 +30,26 @@ function formatDate(dateString: string): string {
 export function StatusCard({ status, account, showVia }: StatusCardProps) {
   const displayStatus = status.reblog ?? status;
   const isReblog = status.reblog !== null;
-  const [favourited, setFavourited] = useState(displayStatus.favourited);
-  const [reblogged, setReblogged] = useState(displayStatus.reblogged);
+  // The list reuses a row for another status when it shifts. Favourites and
+  // boosts are therefore kept on the status itself, not in the row's state,
+  // and the modals remember what they were opened for.
+  const [, rerender] = useReducer((n: number) => n + 1, 0);
   const [replyModalOpened, setReplyModalOpened] = useState(false);
-  const [replyTo, setReplyTo] = useState<MastodonStatus | null>(null);
+  const [replyTarget, setReplyTarget] = useState<ReplyTarget | null>(null);
   const [mediaModalOpened, setMediaModalOpened] = useState(false);
+  const [openedMedia, setOpenedMedia] = useState<MediaAttachment[] | null>(null);
   const [selectedMediaIndex, setSelectedMediaIndex] = useState(0);
 
   const handleFavourite = async () => {
     try {
-      if (favourited) {
+      if (displayStatus.favourited) {
         await statusAction(account, displayStatus.id, "unfavourite");
-        setFavourited(false);
+        displayStatus.favourited = false;
       } else {
         await statusAction(account, displayStatus.id, "favourite");
-        setFavourited(true);
+        displayStatus.favourited = true;
       }
+      rerender();
     } catch (e) {
       console.error("Failed to toggle favourite:", e);
     }
@@ -48,29 +57,31 @@ export function StatusCard({ status, account, showVia }: StatusCardProps) {
 
   const handleReblog = async () => {
     try {
-      if (reblogged) {
+      if (displayStatus.reblogged) {
         await statusAction(account, displayStatus.id, "unreblog");
-        setReblogged(false);
+        displayStatus.reblogged = false;
       } else {
         await statusAction(account, displayStatus.id, "reblog");
-        setReblogged(true);
+        displayStatus.reblogged = true;
       }
+      rerender();
     } catch (e) {
       console.error("Failed to toggle reblog:", e);
     }
   };
 
   const handleReply = () => {
-    setReplyTo(displayStatus);
+    setReplyTarget({ status: displayStatus, sourceInstance: account.instance });
     setReplyModalOpened(true);
   };
 
   const handleCloseReply = () => {
     setReplyModalOpened(false);
-    setReplyTo(null);
+    setReplyTarget(null);
   };
 
   const handleMediaClick = (index: number) => {
+    setOpenedMedia(displayStatus.media_attachments);
     setSelectedMediaIndex(index);
     setMediaModalOpened(true);
   };
@@ -144,16 +155,16 @@ export function StatusCard({ status, account, showVia }: StatusCardProps) {
             <ActionIcon
               variant="subtle"
               size="xs"
-              color={favourited ? "yellow" : "gray"}
+              color={displayStatus.favourited ? "yellow" : "gray"}
               onClick={handleFavourite}
             >
-              {favourited ? "★" : "☆"}
+              {displayStatus.favourited ? "★" : "☆"}
             </ActionIcon>
 {(displayStatus.visibility === "public" || displayStatus.visibility === "unlisted") && (
               <ActionIcon
                 variant="subtle"
                 size="xs"
-                color={reblogged ? "green" : "gray"}
+                color={displayStatus.reblogged ? "green" : "gray"}
                 onClick={handleReblog}
               >
                 🔁
@@ -198,13 +209,13 @@ export function StatusCard({ status, account, showVia }: StatusCardProps) {
       <ReplyModal
         opened={replyModalOpened}
         onClose={handleCloseReply}
-        replyTo={replyTo}
-        sourceInstance={account.instance}
+        replyTo={replyTarget?.status ?? null}
+        sourceInstance={replyTarget?.sourceInstance ?? account.instance}
       />
       <MediaModal
         opened={mediaModalOpened}
         onClose={() => setMediaModalOpened(false)}
-        media={displayStatus.media_attachments}
+        media={openedMedia ?? displayStatus.media_attachments}
         initialIndex={selectedMediaIndex}
       />
     </Card>
